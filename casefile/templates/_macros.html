@@ -1,0 +1,25 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro input(name, label, value='', type='text', required=False, hint='', extra='') %}
+<label class="field"><span>{{ label }}{% if required %} <em>required</em>{% endif %}</span>
+<input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}"{% if required %} required{% endif %} {{ extra|safe }}>
+{% if hint %}<small>{{ hint }}</small>{% endif %}</label>{% endmacro %}
+{% macro textarea(name, label, value='', rows=3, required=False, hint='') %}
+<label class="field wide"><span>{{ label }}{% if required %} <em>required</em>{% endif %}</span>
+<textarea name="{{ name }}" rows="{{ rows }}"{% if required %} required{% endif %}>{{ value or '' }}</textarea>
+{% if hint %}<small>{{ hint }}</small>{% endif %}</label>{% endmacro %}
+{% macro select(name, label, options, value='', blank=None, extra='') %}
+<label class="field"><span>{{ label }}</span><select name="{{ name }}" {{ extra|safe }}>
+{% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+{% for key, text in options %}<option value="{{ key }}"{% if key|string == value|string %} selected{% endif %}>{{ text }}</option>{% endfor %}
+</select></label>{% endmacro %}
+{% macro check(name, label, on=False) %}<label class="check"><input type="checkbox" name="{{ name }}" value="1"{% if on %} checked{% endif %}> {{ label }}</label>{% endmacro %}
+{% macro post(url, label, fields={}, cls='link', confirm='') %}<form method="post" action="{{ url }}" class="inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>{{ csrf() }}
+{% for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+{% macro status(s) %}<span class="tag s-{{ s }}">{{ practice.STATUSES.get(s, s|capitalize) }}</span>{% endmacro %}
+{% macro due(d) %}<span class="{{ 'late' if not d.done_at and d.due_on < today() }}">{{ d.due_on|day }}{% if d.due_time %}, {{ d.due_time|clock }}{% endif %}</span>{% endmacro %}
+{% macro deadline_rows(items) %}<table><thead><tr><th>Due</th><th>Item</th><th>Matter</th><th>Assigned</th></tr></thead><tbody>
+{% for d in items %}<tr><td class="nowrap">{{ due(d) }}</td><td>{% if d.critical %}<span class="tag critical">Critical</span> {% endif %}<a href="{{ url_for('calendar.edit', deadline_id=d.id) }}">{{ d.title }}</a><small>{{ d.kind }}</small></td>
+<td><a href="{{ url_for('matters.show', matter_id=d.matter_id) }}">{{ d.matter_title }}</a><small>{{ d.number }}</small></td><td>{{ d.assigned or 'Unassigned' }}</td></tr>{% endfor %}</tbody></table>{% endmacro %}
+{% macro hit_rows(hits) %}<table><thead><tr><th>Match</th><th>Name searched</th><th>Found</th><th>Role</th><th>Where</th></tr></thead><tbody>
+{% for h in hits %}<tr><td><span class="tag m-{{ h.strength }}">{{ h.strength|capitalize }}</span></td><td>{{ h.term }}</td><td>{{ h.name }}</td><td>{{ h.role }}</td>
+<td>{% if h.client_id %}<a href="{{ url_for('clients.show', client_id=h.client_id) }}">{{ h.source }}</a>{% elif h.matter_id %}<a href="{{ url_for('matters.show', matter_id=h.matter_id) }}">{{ h.source }}</a>{% else %}{{ h.source }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endmacro %}

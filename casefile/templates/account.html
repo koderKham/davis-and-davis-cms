@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Your account{% endblock %}{% block body %}<h1>{{ user.name }}</h1><p>{{ user.email }}, {{ practice.ROLES[user.role] }}</p>
+<p><a href="{{ url_for('auth.password') }}">Change password</a> &nbsp; <a href="{{ url_for('auth.two_factor') }}">Two-factor sign-in: {{ 'on' if user.totp_enabled else 'off' }}</a></p>
+<h2>Deadlines in Outlook, Google or Apple Calendar</h2><p>A private link lets your calendar app show open deadlines. It carries the matter number and type of deadline only, never client names.</p>
+{% if feed %}<div class="flash success">Copy this link now. It is not shown again, and anyone who has it can read the feed.</div><p><code class="long">{{ feed }}</code></p>{% endif %}
+<p>{{ ui.post(url_for('auth.account'), 'Replace link' if user.feed_token_hash else 'Create link', {'action': 'new_feed'}, 'button', 'Any earlier link will stop working. Continue?' if user.feed_token_hash else '') }}
+{% if user.feed_token_hash or feed %}{{ ui.post(url_for('auth.account'), 'Turn off', {'action': 'stop_feed'}, 'secondary') }}{% endif %}</p>{% endblock %}

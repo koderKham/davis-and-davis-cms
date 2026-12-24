@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Enter code{% endblock %}{% block body %}<h1>Enter your code</h1><p>Open your authenticator app and type the six-digit code, or use one of your recovery codes.</p>
+<form method="post" class="stack">{{ ui.csrf() }}{{ ui.input('code', 'Code', '', 'text', True, extra='autocomplete="one-time-code" autofocus') }}<button>Continue</button></form>{% endblock %}

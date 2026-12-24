@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Two-factor sign-in{% endblock %}{% block body %}<h1>Two-factor sign-in</h1>
+{% if codes %}<p>Two-factor sign-in is on. Save these recovery codes now, because they are not shown again. Each one works once if you lose your phone.</p>
+<ul class="codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul><p><a class="button" href="{{ url_for('dashboard.home') }}">I have saved them</a></p>
+{% elif enabled %}<p>On. You have {{ left }} recovery codes left. To move to a new phone, ask another administrator to reset your two-factor sign-in.</p>
+{% else %}<p>Scan this with an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password, then type the code it shows.</p>{{ qr }}<p class="muted">Cannot scan? Enter this key by hand: <code>{{ secret }}</code></p>
+<form method="post" class="stack">{{ ui.csrf() }}{{ ui.input('code', 'Six-digit code', '', 'text', True, extra='inputmode="numeric" autocomplete="one-time-code"') }}<button>Turn on</button></form>{% endif %}{% endblock %}

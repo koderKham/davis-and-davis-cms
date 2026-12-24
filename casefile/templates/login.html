@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Sign in{% endblock %}{% block body %}<h1>{{ firm_name }}</h1><form method="post" class="stack">{{ ui.csrf() }}
+{{ ui.input('email', 'Email', request.form.get('email', ''), 'email', True, extra='autocomplete="username" autofocus') }}{{ ui.input('password', 'Password', '', 'password', True, extra='autocomplete="current-password"') }}
+<button>Sign in</button></form><p class="muted">Locked out? Ask your administrator to reset your account.</p>{% endblock %}

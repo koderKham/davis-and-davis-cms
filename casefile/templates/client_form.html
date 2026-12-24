@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}{{ 'Edit client' if client else 'New client' }}{% endblock %}{% block body %}<h1>{{ 'Edit ' ~ client.name if client else 'New client' }}</h1><form method="post" class="grid">{{ ui.csrf() }}
+{{ ui.input('name', 'Name', v.name, required=True) }}{{ ui.select('kind', 'Type', [('person', 'Person'), ('organization', 'Organization')], v.kind) }}{{ ui.input('email', 'Email', v.email, 'email') }}{{ ui.input('phone', 'Phone', v.phone, 'tel') }}
+{{ ui.textarea('aliases', 'Other names', v.aliases, 2, hint='Maiden names, trade names, parent companies. One per line. Conflict checks search these too.') }}{{ ui.textarea('address', 'Address', v.address, 2) }}{{ ui.textarea('notes', 'Notes', v.notes, hint='Everyone in the firm can read client records. Keep restricted information in the matter.') }}
+<div class="wide"><button>Save client</button></div></form>{% endblock %}

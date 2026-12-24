@@ -1,0 +1,19 @@
+{% import '_macros.html' as ui with context %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Casefile{% endblock %} | {{ firm_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><script src="{{ url_for('static', filename='app.js') }}" defer></script></head>
+<body class="{{ 'app' if user else 'signin' }}">
+{% if user %}<a class="skip" href="#main">Skip to content</a>
+<header class="side"><div class="brand"><a href="{{ url_for('dashboard.home') }}">{{ firm_name }}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div>
+<div id="nav"><form method="post" action="{{ url_for('dashboard.search') }}" role="search">{{ ui.csrf() }}<input type="search" name="q" placeholder="Find a case or name" aria-label="Find a case or name" value="{{ text or '' }}"></form>
+<nav>{% set ep = request.endpoint or '' %}
+{% for e, label, show in [('dashboard.home', 'Today', 1), ('matters.index', 'Matters', 1), ('clients.index', 'Clients', 1), ('calendar.month', 'Calendar', 1), ('billing.time', 'My time', 1), ('billing.overview', 'Billing', attorney), ('matters.conflict_search', 'Conflict search', 1)] if show %}
+<a href="{{ url_for(e) }}"{% if ep == e %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+{% if user.role == 'admin' %}<p>Administration</p>{% for e, label in [('admin.users', 'People'), ('admin.settings', 'Firm settings'), ('admin.audit_log', 'Audit log'), ('admin.deleted_documents', 'Removed documents')] %}
+<a href="{{ url_for(e) }}"{% if ep == e %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}{% endif %}</nav>
+<div class="me"><a href="{{ url_for('auth.account') }}">{{ user.name }}</a>{{ ui.post(url_for('auth.logout'), 'Sign out') }}</div></div></header>{% endif %}
+<main id="main">
+{% if user and user.timer_started_at %}<div class="timer">Timer running <strong data-since="{{ user.timer_started_at }}">since {{ user.timer_started_at|stamp }}</strong>
+<a href="{{ url_for('matters.show', matter_id=user.timer_matter_id) }}">Open matter</a>{{ ui.post(url_for('billing.timer_stop'), 'Stop and record', cls='small') }}</div>{% endif %}
+{% for kind, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</div>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

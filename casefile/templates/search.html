@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Search{% endblock %}{% block body %}<h1>{% if text %}Results for “{{ text }}”{% else %}Search{% endif %}</h1>
+{% if matters %}<h2>Matters</h2><table><tbody>{% for m in matters %}<tr><td><a href="{{ url_for('matters.show', matter_id=m.id) }}">{{ m.title }}</a><small>{{ m.number }}</small></td><td>{{ m.client_name }}</td><td>{{ ui.status(m.status) }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if clients %}<h2>Clients</h2><table><tbody>{% for c in clients %}<tr><td><a href="{{ url_for('clients.show', client_id=c.id) }}">{{ c.name }}</a></td><td>{{ c.email }}</td><td>{{ c.phone }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if text and not matters and not clients %}<p>Nothing matched. Search looks at case names, numbers, dockets, parties and client details.</p>{% endif %}{% endblock %}

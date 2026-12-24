@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Today{% endblock %}{% block body %}<div class="head"><h1>{{ today()|day }}</h1><a class="button" href="{{ url_for('matters.new') }}">New matter</a></div>
+<p class="figures"><span><b>{{ month_hours|hours }}</b> hours you recorded this month</span>{% if unbilled is not none %}<span><b>{{ unbilled|money }}</b> unbilled time, all hourly matters</span>{% endif %}</p>
+{% if overdue %}<section class="urgent"><h2>Overdue ({{ overdue|length }})</h2>{{ ui.deadline_rows(overdue) }}</section>{% endif %}
+<section><h2>Next 14 days</h2>{% if upcoming %}{{ ui.deadline_rows(upcoming) }}{% else %}<p class="muted">Nothing is due in the next 14 days.</p>{% endif %}</section>
+{% if limitations %}<section><h2>Limitations dates within six months</h2>{{ ui.deadline_rows(limitations) }}</section>{% endif %}
+<section><h2>Your matters</h2>{% if mine %}<table><thead><tr><th>Matter</th><th>Client</th><th>Stage</th><th>Status</th></tr></thead><tbody>{% for m in mine %}<tr><td><a href="{{ url_for('matters.show', matter_id=m.id) }}">{{ m.title }}</a><small>{{ m.number }}</small></td><td>{{ m.client_name }}</td><td>{{ m.stage }}</td><td>{{ ui.status(m.status) }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">You are not on any active matters. <a href="{{ url_for('matters.new') }}">Open one</a>.</p>{% endif %}</section>{% endblock %}
